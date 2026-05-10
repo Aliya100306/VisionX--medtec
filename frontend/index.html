@@ -1,0 +1,2533 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bengaluru Central Diagnostics | Live Queue Management</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      :root {
+        --bg: #0a0e1a;
+        --bg2: #0f1525;
+        --bg3: #141b2d;
+        --card: #1a2236;
+        --card2: #1f2a40;
+        --border: rgba(99, 179, 237, 0.12);
+        --border2: rgba(99, 179, 237, 0.22);
+        --blue: #63b3ed;
+        --blue2: #4299e1;
+        --teal: #38b2ac;
+        --green: #48bb78;
+        --amber: #f6ad55;
+        --red: #fc8181;
+        --pink: #f687b3;
+        --purple: #b794f4;
+        --text: #e2e8f0;
+        --muted: #718096;
+        --accent: #63b3ed;
+      }
+
+      body {
+        font-family: "Segoe UI", system-ui, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
+
+      .nav {
+        background: rgba(10, 14, 26, 0.95);
+        backdrop-filter: blur(20px);
+        border-bottom: 1px solid var(--border);
+        padding: 0 20px;
+        display: flex;
+        align-items: center;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        height: 56px;
+      }
+
+      .nav-brand {
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--blue);
+        letter-spacing: -0.5px;
+        margin-right: 24px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        white-space: nowrap;
+      }
+
+      .nav-brand span {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        background: var(--green);
+        border-radius: 50%;
+        animation: pulse 2s infinite;
+      }
+
+      .nav-tabs {
+        display: flex;
+        gap: 2px;
+        flex: 1;
+        overflow-x: auto;
+      }
+
+      .nav-tab {
+        padding: 6px 14px;
+        border-radius: 6px;
+        border: none;
+        background: transparent;
+        color: var(--muted);
+        cursor: pointer;
+        font-size: 12px;
+        font-weight: 500;
+        white-space: nowrap;
+        transition: all 0.2s;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+
+      .nav-tab:hover {
+        color: var(--text);
+        background: rgba(99, 179, 237, 0.06);
+      }
+
+      .nav-tab.active {
+        color: var(--blue);
+        background: rgba(99, 179, 237, 0.12);
+      }
+
+      .nav-tab .dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--green);
+        display: none;
+      }
+
+      .nav-tab.active .dot {
+        display: block;
+      }
+
+      .page {
+        display: none;
+        padding: 20px;
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+
+      .page.active {
+        display: block;
+      }
+
+      .hero-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 20px;
+        gap: 16px;
+      }
+
+      .hero-row h1 {
+        font-size: 22px;
+        font-weight: 700;
+      }
+
+      .hero-row p {
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 3px;
+      }
+
+      .hero-actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 20px;
+      }
+
+      .card-sm {
+        padding: 14px 16px;
+      }
+
+      .card-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 16px;
+        gap: 12px;
+      }
+
+      .card-title {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--blue);
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+      }
+
+      .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+
+      .grid-3 {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 16px;
+      }
+
+      .grid-4 {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+      }
+
+      .section-gap {
+        margin-bottom: 20px;
+      }
+
+      .stat-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 16px;
+      }
+
+      .stat-label {
+        font-size: 11px;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        margin-bottom: 6px;
+      }
+
+      .stat-val {
+        font-size: 28px;
+        font-weight: 700;
+        line-height: 1;
+      }
+
+      .stat-change {
+        font-size: 11px;
+        margin-top: 4px;
+      }
+
+      .stat-change.up {
+        color: var(--red);
+      }
+      .stat-change.down {
+        color: var(--green);
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 3px 8px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+      }
+
+      .badge-green {
+        background: rgba(72, 187, 120, 0.15);
+        color: var(--green);
+      }
+
+      .badge-amber {
+        background: rgba(246, 173, 85, 0.15);
+        color: var(--amber);
+      }
+
+      .badge-red {
+        background: rgba(252, 129, 129, 0.15);
+        color: var(--red);
+      }
+
+      .badge-blue {
+        background: rgba(99, 179, 237, 0.15);
+        color: var(--blue);
+      }
+
+      .badge-purple {
+        background: rgba(183, 148, 244, 0.15);
+        color: var(--purple);
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 16px;
+        border-radius: 8px;
+        border: none;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 600;
+        transition: all 0.2s;
+      }
+
+      .btn-primary {
+        background: var(--blue2);
+        color: #fff;
+      }
+
+      .btn-primary:hover {
+        background: var(--blue);
+        transform: translateY(-1px);
+      }
+
+      .btn-outline {
+        background: transparent;
+        border: 1px solid var(--border2);
+        color: var(--text);
+      }
+
+      .btn-outline:hover {
+        border-color: var(--blue);
+        color: var(--blue);
+      }
+
+      .btn-green {
+        background: rgba(72, 187, 120, 0.15);
+        color: var(--green);
+        border: 1px solid rgba(72, 187, 120, 0.3);
+      }
+
+      .btn-red {
+        background: rgba(252, 129, 129, 0.15);
+        color: var(--red);
+        border: 1px solid rgba(252, 129, 129, 0.3);
+      }
+
+      .btn-sm {
+        padding: 5px 10px;
+        font-size: 11px;
+        border-radius: 6px;
+      }
+
+      .form-group {
+        margin-bottom: 14px;
+      }
+
+      .form-label {
+        font-size: 12px;
+        color: var(--muted);
+        margin-bottom: 5px;
+        display: block;
+        font-weight: 500;
+      }
+
+      .form-input,
+      .form-select,
+      textarea.form-input {
+        width: 100%;
+        background: var(--bg3);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 10px 12px;
+        color: var(--text);
+        font-size: 13px;
+        transition: border-color 0.2s;
+      }
+
+      .form-input:focus,
+      .form-select:focus,
+      textarea.form-input:focus {
+        outline: none;
+        border-color: var(--blue);
+      }
+
+      .form-select option {
+        background: var(--bg3);
+      }
+
+      .queue-item {
+        background: var(--card2);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 12px 16px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 8px;
+        transition: all 0.2s;
+      }
+
+      .queue-item:hover {
+        border-color: var(--border2);
+        transform: translateX(2px);
+      }
+
+      .queue-num {
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 14px;
+        flex-shrink: 0;
+        background: rgba(99, 179, 237, 0.12);
+        color: var(--blue);
+      }
+
+      .queue-info {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .queue-name {
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      .queue-sub {
+        font-size: 11px;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+
+      .queue-time {
+        text-align: right;
+      }
+
+      .queue-wait {
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .queue-eta {
+        font-size: 11px;
+        color: var(--muted);
+      }
+
+      .queue-actions {
+        display: flex;
+        gap: 6px;
+      }
+
+      .prog-bar {
+        height: 6px;
+        background: rgba(99, 179, 237, 0.1);
+        border-radius: 3px;
+        overflow: hidden;
+        margin-top: 8px;
+      }
+
+      .prog-fill {
+        height: 100%;
+        border-radius: 3px;
+        transition: width 1s ease;
+      }
+
+      .notif {
+        background: var(--card);
+        border-left: 3px solid;
+        border-radius: 0 10px 10px 0;
+        padding: 12px 16px;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+      }
+
+      .notif-amber {
+        border-color: var(--amber);
+      }
+      .notif-red {
+        border-color: var(--red);
+      }
+      .notif-green {
+        border-color: var(--green);
+      }
+      .notif-blue {
+        border-color: var(--blue);
+      }
+
+      .notif-icon {
+        font-size: 18px;
+        flex-shrink: 0;
+        margin-top: 1px;
+      }
+
+      .notif-title {
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 3px;
+      }
+
+      .notif-body {
+        font-size: 12px;
+        color: var(--muted);
+        line-height: 1.5;
+      }
+
+      .notif-time {
+        font-size: 10px;
+        color: var(--muted);
+        margin-top: 4px;
+      }
+
+      .qr-box {
+        background: #fff;
+        border-radius: 12px;
+        padding: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 132px;
+      }
+
+      .qr-grid {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 2px;
+      }
+
+      .qr-cell {
+        width: 12px;
+        height: 12px;
+        border-radius: 1px;
+      }
+
+      .heatmap-grid {
+        display: grid;
+        grid-template-columns: repeat(12, 1fr);
+        gap: 3px;
+      }
+
+      .hm-cell {
+        height: 28px;
+        border-radius: 4px;
+        transition: all 0.3s;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 8px;
+        color: rgba(255, 255, 255, 0.7);
+        font-weight: 600;
+      }
+
+      .voice-ring {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        border: 2px solid var(--blue);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto;
+        cursor: pointer;
+        transition: all 0.3s;
+        position: relative;
+        font-size: 28px;
+      }
+
+      .voice-ring.listening {
+        border-color: var(--red);
+        animation: ring-pulse 1s infinite;
+      }
+
+      .voice-ring::before {
+        content: "";
+        position: absolute;
+        inset: -8px;
+        border-radius: 50%;
+        border: 1px solid var(--blue);
+        opacity: 0.3;
+      }
+
+      .live-dot {
+        display: inline-block;
+        width: 7px;
+        height: 7px;
+        background: var(--red);
+        border-radius: 50%;
+        animation: pulse 1.5s infinite;
+        margin-right: 5px;
+      }
+
+      .slot-row {
+        display: flex;
+        gap: 4px;
+        margin-bottom: 6px;
+        align-items: center;
+      }
+
+      .slot-label {
+        width: 60px;
+        font-size: 11px;
+        color: var(--muted);
+        flex-shrink: 0;
+      }
+
+      .slot {
+        height: 28px;
+        border-radius: 5px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 10px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        flex: 1;
+        user-select: none;
+      }
+
+      .slot:hover {
+        transform: scaleY(1.05);
+      }
+
+      .slot-free {
+        background: rgba(72, 187, 120, 0.2);
+        color: var(--green);
+        border: 1px solid rgba(72, 187, 120, 0.3);
+      }
+
+      .slot-booked {
+        background: rgba(99, 179, 237, 0.2);
+        color: var(--blue);
+        border: 1px solid rgba(99, 179, 237, 0.3);
+      }
+
+      .slot-busy {
+        background: rgba(252, 129, 129, 0.2);
+        color: var(--red);
+        border: 1px solid rgba(252, 129, 129, 0.3);
+      }
+
+      .slot-walkin {
+        background: rgba(246, 173, 85, 0.2);
+        color: var(--amber);
+        border: 1px solid rgba(246, 173, 85, 0.3);
+      }
+
+      .chart-area {
+        position: relative;
+        height: 120px;
+      }
+
+      .chart-svg {
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+      }
+
+      .chat-area {
+        height: 220px;
+        overflow-y: auto;
+        padding: 10px;
+        background: var(--bg3);
+        border-radius: 8px;
+        margin-bottom: 10px;
+      }
+
+      .chat-msg {
+        margin-bottom: 10px;
+        animation: slide-in 0.25s ease;
+      }
+
+      .chat-msg.bot .bubble {
+        background: var(--card2);
+        border: 1px solid var(--border);
+        color: var(--text);
+        border-radius: 4px 12px 12px 12px;
+      }
+
+      .chat-msg.user {
+        text-align: right;
+      }
+
+      .chat-msg.user .bubble {
+        background: rgba(66, 153, 225, 0.2);
+        border: 1px solid rgba(99, 179, 237, 0.3);
+        color: var(--blue);
+        border-radius: 12px 4px 12px 12px;
+        margin-left: auto;
+      }
+
+      .bubble {
+        display: inline-block;
+        padding: 8px 12px;
+        font-size: 12px;
+        line-height: 1.5;
+        max-width: 85%;
+      }
+
+      .chat-input-row {
+        display: flex;
+        gap: 8px;
+      }
+
+      .token-display {
+        background: linear-gradient(
+          135deg,
+          rgba(99, 179, 237, 0.05),
+          rgba(183, 148, 244, 0.05)
+        );
+        border: 1px solid var(--border2);
+        border-radius: 16px;
+        padding: 28px;
+        text-align: center;
+      }
+
+      .token-number {
+        font-size: 72px;
+        font-weight: 800;
+        color: var(--blue);
+        line-height: 1;
+        letter-spacing: -3px;
+      }
+
+      .token-serving {
+        font-size: 13px;
+        color: var(--muted);
+        margin-top: 8px;
+      }
+
+      .tbl {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12px;
+      }
+
+      .tbl th {
+        padding: 8px 12px;
+        text-align: left;
+        color: var(--muted);
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .tbl td {
+        padding: 10px 12px;
+        border-bottom: 1px solid rgba(99, 179, 237, 0.05);
+      }
+
+      .tbl tr:hover td {
+        background: rgba(99, 179, 237, 0.03);
+      }
+
+      .tip {
+        background: rgba(99, 179, 237, 0.05);
+        border: 1px solid rgba(99, 179, 237, 0.15);
+        border-radius: 8px;
+        padding: 10px 14px;
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 12px;
+        line-height: 1.5;
+      }
+
+      .keyword {
+        color: var(--purple);
+        font-weight: 600;
+      }
+
+      .entity {
+        color: var(--teal);
+        font-weight: 600;
+      }
+
+      .muted {
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .hidden {
+        display: none;
+      }
+
+      ::-webkit-scrollbar {
+        width: 4px;
+        height: 4px;
+      }
+
+      ::-webkit-scrollbar-track {
+        background: transparent;
+      }
+
+      ::-webkit-scrollbar-thumb {
+        background: var(--border2);
+        border-radius: 2px;
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.4;
+        }
+      }
+
+      @keyframes ring-pulse {
+        0%,
+        100% {
+          box-shadow: 0 0 0 0 rgba(252, 129, 129, 0.4);
+        }
+        50% {
+          box-shadow: 0 0 0 16px rgba(252, 129, 129, 0);
+        }
+      }
+
+      @keyframes slide-in {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .animate-in {
+        animation: slide-in 0.3s ease;
+      }
+
+      @media (max-width: 960px) {
+        .grid-4 {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .grid-3 {
+          grid-template-columns: 1fr;
+        }
+        .grid-2 {
+          grid-template-columns: 1fr;
+        }
+        .hero-row {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+      }
+
+      @media (max-width: 640px) {
+        .page {
+          padding: 14px;
+        }
+        .nav {
+          padding: 0 10px;
+        }
+        .card,
+        .stat-card {
+          padding: 14px;
+        }
+        .grid-4 {
+          grid-template-columns: 1fr;
+        }
+        .queue-item {
+          flex-wrap: wrap;
+        }
+        .queue-time,
+        .queue-actions {
+          width: 100%;
+        }
+        .hero-actions {
+          flex-wrap: wrap;
+        }
+        .token-number {
+          font-size: 48px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="nav">
+      <div class="nav-brand">MedQueue<span></span></div>
+      <div class="nav-tabs">
+        <button class="nav-tab active" onclick="showPage('dashboard', this)">
+          <span class="dot"></span>📊 Dashboard
+        </button>
+        <button class="nav-tab" onclick="showPage('booking', this)">
+          📅 Booking
+        </button>
+        <button class="nav-tab" onclick="showPage('walkin', this)">
+          🚶 Walk-in
+        </button>
+        <button class="nav-tab" onclick="showPage('notifications', this)">
+          🔔 Alerts
+        </button>
+        <button class="nav-tab" onclick="showPage('qr', this)">
+          📱 QR Check-in
+        </button>
+        <button class="nav-tab" onclick="showPage('slots', this)">
+          ⏱ Slots
+        </button>
+        <button class="nav-tab" onclick="showPage('ai', this)">🤖 AI</button>
+        <button class="nav-tab" onclick="showPage('heatmap', this)">
+          🌡 Heatmap
+        </button>
+        <button class="nav-tab" onclick="showPage('nlp', this)">💬 NLP</button>
+        <button class="nav-tab" onclick="showPage('voice', this)">
+          🎤 Voice
+        </button>
+      </div>
+    </nav>
+
+    <section class="page active" id="page-dashboard">
+      <div class="hero-row">
+        <div>
+          <h1>Bengaluru Central Diagnostics</h1>
+          <p>
+            <span class="live-dot"></span>Live queue orchestration for
+            diagnostics and lab traffic.
+          </p>
+        </div>
+        <div class="hero-actions">
+          <button class="btn btn-outline" onclick="simulatePressure()">
+            Simulate Rush
+          </button>
+          <button class="btn btn-primary" onclick="callNext()">
+            Call Next
+          </button>
+        </div>
+      </div>
+
+      <div class="grid-4 section-gap">
+        <div class="stat-card">
+          <div class="stat-label">Patients today</div>
+          <div class="stat-val" id="s-patients">247</div>
+          <div class="stat-change down">-3% vs yesterday</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Average wait</div>
+          <div class="stat-val" id="s-wait">
+            18<span style="font-size: 14px">min</span>
+          </div>
+          <div class="stat-change up">+2 min</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Queue depth</div>
+          <div class="stat-val" id="s-queue">8</div>
+          <div class="stat-change down">Stable now</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Utilization</div>
+          <div class="stat-val" id="s-util">
+            73<span style="font-size: 14px">%</span>
+          </div>
+          <div class="stat-change up">Peak approaching</div>
+        </div>
+      </div>
+
+      <div class="grid-2 section-gap">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Live Queue</div>
+            <div class="badge badge-blue" id="queue-count-badge">8 waiting</div>
+          </div>
+          <div id="queue-list"></div>
+        </div>
+
+        <div>
+          <div class="card section-gap">
+            <div class="card-header">
+              <div class="card-title">Lab Status</div>
+            </div>
+            <div id="lab-status"></div>
+          </div>
+
+          <div class="card section-gap">
+            <div class="card-header">
+              <div class="card-title">Throughput Trend</div>
+            </div>
+            <div class="chart-area">
+              <svg
+                id="throughput-chart"
+                class="chart-svg"
+                viewBox="0 0 300 80"
+                preserveAspectRatio="none"
+              ></svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Delay Drivers</div>
+          </div>
+          <div id="delay-reasons"></div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Risk Alerts</div>
+          </div>
+          <div id="risk-alerts"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="page-booking">
+      <div class="hero-row">
+        <div>
+          <h1>Pre-book a Diagnostic Slot</h1>
+          <p>Reserve a lab slot and generate a QR-based check-in code.</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Patient Details</div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Patient name</label>
+            <input
+              id="b-name"
+              class="form-input"
+              placeholder="Enter full name"
+            />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Phone number</label>
+            <input
+              id="b-phone"
+              class="form-input"
+              placeholder="Enter mobile number"
+            />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Date of birth</label>
+            <input id="b-dob" type="date" class="form-input" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Test type</label>
+            <select id="b-test" class="form-select">
+              <option>CBC</option>
+              <option>Lipid Profile</option>
+              <option>Blood Glucose</option>
+              <option>HbA1c</option>
+              <option>KFT</option>
+              <option>LFT</option>
+              <option>TSH</option>
+              <option>Urine Routine</option>
+            </select>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label">Booking date</label>
+              <input id="b-date" type="date" class="form-input" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Priority</label>
+              <select id="b-priority" class="form-select">
+                <option>normal</option>
+                <option>urgent</option>
+                <option>senior</option>
+              </select>
+            </div>
+          </div>
+
+          <button class="btn btn-primary" onclick="confirmBooking()">
+            Confirm Booking
+          </button>
+        </div>
+
+        <div>
+          <div class="card section-gap">
+            <div class="card-header">
+              <div class="card-title">Available Slots</div>
+              <button class="btn btn-outline btn-sm" onclick="updateSlots()">
+                Refresh
+              </button>
+            </div>
+            <div id="slot-picker"></div>
+            <div class="tip">
+              Choose any free or bookable slot. Busy slots indicate temporary
+              overload.
+            </div>
+          </div>
+
+          <div class="card hidden" id="booking-confirm-area">
+            <div class="card-header">
+              <div class="card-title">Booking Confirmation</div>
+            </div>
+            <div id="booking-details"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="page-walkin">
+      <div class="hero-row">
+        <div>
+          <h1>Walk-in Queue Desk</h1>
+          <p>Register instant arrivals and manage live service tokens.</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Issue Token</div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Patient name</label>
+            <input
+              id="w-name"
+              class="form-input"
+              placeholder="Enter patient name"
+            />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Test type</label>
+            <select id="w-test" class="form-select">
+              <option>CBC</option>
+              <option>Lipid Profile</option>
+              <option>Blood Glucose</option>
+              <option>HbA1c</option>
+              <option>KFT</option>
+              <option>LFT</option>
+              <option>TSH</option>
+              <option>Urine Routine</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Category</label>
+            <select id="w-cat" class="form-select">
+              <option>normal</option>
+              <option>urgent</option>
+              <option>senior</option>
+            </select>
+          </div>
+
+          <div class="hero-actions">
+            <button class="btn btn-primary" onclick="issueToken()">
+              Issue Token
+            </button>
+            <button class="btn btn-outline" onclick="skipToken()">Skip</button>
+            <button class="btn btn-green" onclick="completeService()">
+              Complete
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <div class="card section-gap">
+            <div class="card-header">
+              <div class="card-title">Now Serving</div>
+            </div>
+            <div class="token-display">
+              <div class="token-number" id="serving-token">T042</div>
+              <div class="token-serving" id="serving-name">
+                Waiting for next patient
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Walk-in Queue</div>
+              <div class="badge badge-amber" id="walkin-count">0 waiting</div>
+            </div>
+            <div id="walkin-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="page-notifications">
+      <div class="hero-row">
+        <div>
+          <h1>Delay Alerts and Patient Notifications</h1>
+          <p>Push broadcast updates when queues spike or labs slow down.</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <div class="card section-gap">
+            <div class="card-header">
+              <div class="card-title">Active Alerts</div>
+              <div class="badge badge-red" id="alert-count">3 active</div>
+            </div>
+            <div id="alerts-list"></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card section-gap">
+            <div class="card-header">
+              <div class="card-title">Send Manual Alert</div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Target group</label>
+              <select id="n-target" class="form-select">
+                <option>All Patients Today</option>
+                <option>Lab A Queue</option>
+                <option>Walk-ins Only</option>
+                <option>Urgent Patients</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Message</label>
+              <textarea
+                id="n-msg"
+                rows="4"
+                class="form-input"
+                placeholder="Type your alert message"
+              ></textarea>
+            </div>
+
+            <button class="btn btn-primary" onclick="sendAlert()">
+              Send Alert
+            </button>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Notification Log</div>
+            </div>
+            <div id="notif-log"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="page-qr">
+      <div class="hero-row">
+        <div>
+          <h1>QR Self Check-in</h1>
+          <p>Patients can scan or enter their booking code at the kiosk.</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Check-in Kiosk</div>
+          </div>
+
+          <div class="qr-box section-gap">
+            <div id="qr-visual" class="qr-grid"></div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Booking ID / QR code value</label>
+            <input
+              id="qr-input"
+              class="form-input"
+              placeholder="Enter booking code"
+            />
+          </div>
+
+          <button class="btn btn-primary" onclick="scanQR()">Check In</button>
+
+          <div class="tip">
+            Example booking codes are generated from the Booking page.
+          </div>
+        </div>
+
+        <div>
+          <div class="card section-gap">
+            <div class="card-header">
+              <div class="card-title">Check-in Stats</div>
+            </div>
+            <div id="checkin-stats"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Recent Check-ins</div>
+            </div>
+            <div id="checkin-log"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="page-slots">
+      <div class="hero-row">
+        <div>
+          <h1>Dynamic Slot Allocation</h1>
+          <p>
+            Balance booked, walk-in, and delay-sensitive capacity in real time.
+          </p>
+        </div>
+        <div class="hero-actions">
+          <button class="btn btn-primary" onclick="rebalanceSlots()">
+            Rebalance Slots
+          </button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Slot Timeline</div>
+          </div>
+          <div id="slot-timeline"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Optimization Score</div>
+          </div>
+          <div id="efficiency-score"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="page-ai">
+      <div class="hero-row">
+        <div>
+          <h1>AI Wait-Time Prediction</h1>
+          <p>Estimate crowding risk and staffing readiness from live inputs.</p>
+        </div>
+      </div>
+
+      <div class="grid-3 section-gap">
+        <div class="card">
+          <div class="form-group">
+            <label class="form-label">Current queue size</label>
+            <input id="ai-queue" type="number" class="form-input" value="23" />
+          </div>
+        </div>
+        <div class="card">
+          <div class="form-group">
+            <label class="form-label">Active staff</label>
+            <input id="ai-staff" type="number" class="form-input" value="3" />
+          </div>
+        </div>
+        <div class="card">
+          <div class="form-group">
+            <label class="form-label">Day type</label>
+            <select id="ai-day" class="form-select">
+              <option>Monday</option>
+              <option>Tuesday</option>
+              <option selected>Wednesday</option>
+              <option>Thursday</option>
+              <option>Friday</option>
+              <option>Saturday</option>
+              <option>Sunday</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-actions section-gap">
+        <button class="btn btn-primary" onclick="runAI()">
+          Run Prediction
+        </button>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <div class="card section-gap">
+            <div class="card-header">
+              <div class="card-title">Forecast Curve</div>
+            </div>
+            <div class="chart-area">
+              <svg
+                id="ai-chart"
+                class="chart-svg"
+                viewBox="0 0 400 120"
+                preserveAspectRatio="none"
+              ></svg>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Model Metrics</div>
+            </div>
+            <div id="model-metrics"></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card section-gap">
+            <div class="card-header">
+              <div class="card-title">Risk Matrix</div>
+            </div>
+            <div id="risk-matrix"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Recommendations</div>
+            </div>
+            <div id="ai-recs"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="page-heatmap">
+      <div class="hero-row">
+        <div>
+          <h1>Crowding Heatmap</h1>
+          <p>Identify peak hours and busiest days for better staffing plans.</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Patient Density</div>
+          </div>
+          <div id="heatmap-wrap"></div>
+        </div>
+
+        <div>
+          <div class="card section-gap">
+            <div class="card-header">
+              <div class="card-title">Peak Hours</div>
+            </div>
+            <div id="peak-hours"></div>
+          </div>
+
+          <div class="card section-gap">
+            <div class="card-header">
+              <div class="card-title">Busiest Day</div>
+            </div>
+            <div id="busiest-day"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Capacity Advice</div>
+            </div>
+            <div id="capacity-rec"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="page-nlp">
+      <div class="hero-row">
+        <div>
+          <h1>NLP Assistant</h1>
+          <p>
+            Ask natural-language questions about queues, delays, and bookings.
+          </p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Chat</div>
+          </div>
+          <div id="chat-area" class="chat-area"></div>
+          <div class="chat-input-row">
+            <input
+              id="chat-input"
+              class="form-input"
+              placeholder="Ask about queue, delays, peak hours..."
+            />
+            <button class="btn btn-primary" onclick="sendChat()">Send</button>
+          </div>
+          <div class="hero-actions" style="margin-top: 10px">
+            <button
+              class="btn btn-outline btn-sm"
+              onclick="quickQuery('How many patients are waiting?')"
+            >
+              Queue size
+            </button>
+            <button
+              class="btn btn-outline btn-sm"
+              onclick="quickQuery('Is there any delay in Lab A?')"
+            >
+              Lab delay
+            </button>
+            <button
+              class="btn btn-outline btn-sm"
+              onclick="quickQuery('What are the peak hours?')"
+            >
+              Peak hours
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <div class="card section-gap">
+            <div class="card-header">
+              <div class="card-title">Intent Detection</div>
+            </div>
+            <div id="nlp-analysis"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Recognized Entities</div>
+            </div>
+            <div id="nlp-entities"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="page-voice">
+      <div class="hero-row">
+        <div>
+          <h1>Voice Command Console</h1>
+          <p>
+            Simulated speech query workflow for queue and operations insights.
+          </p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Voice Input</div>
+          </div>
+
+          <div class="voice-ring" id="voice-ring" onclick="toggleVoice()">
+            <span id="voice-icon">🎤</span>
+          </div>
+
+          <p
+            class="muted"
+            id="voice-status"
+            style="text-align: center; margin-top: 14px"
+          >
+            Click mic to speak
+          </p>
+          <div class="tip" id="voice-transcript">No voice input yet.</div>
+          <div
+            class="notif notif-blue hidden"
+            id="voice-response"
+            style="margin-top: 12px"
+          ></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Voice Activity</div>
+          </div>
+          <div id="voice-log"></div>
+        </div>
+      </div>
+    </section>
+
+    <script>
+      let queueData = [
+        {
+          id: 1,
+          name: "Ananya Rao",
+          test: "CBC",
+          type: "Booked",
+          priority: "normal",
+          wait: 8,
+          eta: "10:25 AM",
+          lab: "A",
+        },
+        {
+          id: 2,
+          name: "Vikram Singh",
+          test: "Lipid Profile",
+          type: "Booked",
+          priority: "urgent",
+          wait: 12,
+          eta: "10:29 AM",
+          lab: "A",
+        },
+        {
+          id: 3,
+          name: "Meera Nair",
+          test: "TSH",
+          type: "Walk-in",
+          priority: "senior",
+          wait: 15,
+          eta: "10:32 AM",
+          lab: "B",
+        },
+        {
+          id: 4,
+          name: "Rohit Joshi",
+          test: "Blood Glucose",
+          type: "Booked",
+          priority: "normal",
+          wait: 22,
+          eta: "10:39 AM",
+          lab: "A",
+        },
+        {
+          id: 5,
+          name: "Priya Iyer",
+          test: "HbA1c",
+          type: "Walk-in",
+          priority: "normal",
+          wait: 28,
+          eta: "10:45 AM",
+          lab: "B",
+        },
+        {
+          id: 6,
+          name: "Suresh Kumar",
+          test: "LFT",
+          type: "Booked",
+          priority: "normal",
+          wait: 35,
+          eta: "10:52 AM",
+          lab: "C",
+        },
+        {
+          id: 7,
+          name: "Lakshmi Devi",
+          test: "KFT",
+          type: "Walk-in",
+          priority: "urgent",
+          wait: 18,
+          eta: "10:35 AM",
+          lab: "A",
+        },
+        {
+          id: 8,
+          name: "Arjun Patel",
+          test: "Urine Routine",
+          type: "Booked",
+          priority: "normal",
+          wait: 42,
+          eta: "10:59 AM",
+          lab: "B",
+        },
+      ];
+
+      let walkinQueue = [...queueData.filter((q) => q.type === "Walk-in")];
+      let currentToken = 42;
+      let checkinLog = [];
+      let notifLog = [];
+      let voiceListening = false;
+      let selectedSlot = null;
+      let bookingCounter = 1847;
+      let chatStarted = false;
+
+      function safe(id) {
+        return document.getElementById(id);
+      }
+
+      function showPage(id, el = null) {
+        document
+          .querySelectorAll(".page")
+          .forEach((p) => p.classList.remove("active"));
+        document
+          .querySelectorAll(".nav-tab")
+          .forEach((t) => t.classList.remove("active"));
+        const page = safe("page-" + id);
+        if (page) page.classList.add("active");
+        if (el) el.classList.add("active");
+      }
+
+      function renderDashboard() {
+        renderQueue();
+        renderLabStatus();
+        renderThroughput();
+        renderDelayReasons();
+        renderRiskAlerts();
+        updateStats();
+      }
+
+      function updateStats() {
+        const patients = 247 + Math.floor(Math.random() * 8);
+        const avgWait = Math.round(
+          queueData.reduce((a, b) => a + b.wait, 0) / queueData.length,
+        );
+        const depth = queueData.length;
+        const util = Math.min(95, 65 + depth);
+
+        if (safe("s-patients")) safe("s-patients").textContent = patients;
+        if (safe("s-wait"))
+          safe("s-wait").innerHTML =
+            avgWait + '<span style="font-size:14px">min</span>';
+        if (safe("s-queue")) safe("s-queue").textContent = depth;
+        if (safe("s-util"))
+          safe("s-util").innerHTML =
+            util + '<span style="font-size:14px">%</span>';
+        if (safe("queue-count-badge"))
+          safe("queue-count-badge").textContent = depth + " waiting";
+      }
+
+      function renderQueue() {
+        const c = safe("queue-list");
+        if (!c) return;
+
+        const colors = {
+          normal: "var(--blue)",
+          urgent: "var(--red)",
+          senior: "var(--purple)",
+        };
+
+        c.innerHTML = queueData
+          .map(
+            (q, i) => `
+        <div class="queue-item animate-in" style="animation-delay:${i * 0.04}s">
+          <div class="queue-num" style="color:${colors[q.priority]}">${String(i + 1).padStart(2, "0")}</div>
+          <div class="queue-info">
+            <div class="queue-name">${q.name}</div>
+            <div class="queue-sub">${q.test} · ${q.type} · Lab ${q.lab}</div>
+            <div class="prog-bar"><div class="prog-fill" style="width:${Math.min(100, q.wait * 2)}%;background:${colors[q.priority]}"></div></div>
+          </div>
+          <div class="queue-time">
+            <div class="queue-wait">${q.wait} min</div>
+            <div class="queue-eta">${q.eta}</div>
+          </div>
+        </div>
+      `,
+          )
+          .join("");
+      }
+
+      function renderLabStatus() {
+        const el = safe("lab-status");
+        if (!el) return;
+
+        const labs = [
+          { name: "Lab A", load: 84, state: "Busy", color: "var(--red)" },
+          { name: "Lab B", load: 63, state: "Stable", color: "var(--green)" },
+          { name: "Lab C", load: 71, state: "Moderate", color: "var(--amber)" },
+        ];
+
+        el.innerHTML = labs
+          .map(
+            (l) => `
+        <div style="margin-bottom:14px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+            <div style="font-size:13px;font-weight:600">${l.name}</div>
+            <div class="badge ${l.state === "Busy" ? "badge-red" : l.state === "Stable" ? "badge-green" : "badge-amber"}">${l.state}</div>
+          </div>
+          <div class="prog-bar"><div class="prog-fill" style="width:${l.load}%;background:${l.color}"></div></div>
+          <div class="muted" style="margin-top:4px">${l.load}% utilization</div>
+        </div>
+      `,
+          )
+          .join("");
+      }
+
+      function renderThroughput() {
+        const svg = safe("throughput-chart");
+        if (!svg) return;
+
+        const points = [30, 42, 38, 56, 61, 48, 72, 68];
+        const max = 80;
+        const width = 300;
+        const height = 80;
+        const step = width / (points.length - 1);
+
+        const line = points
+          .map((p, i) => {
+            const x = i * step;
+            const y = height - (p / max) * (height - 10);
+            return `${x},${y}`;
+          })
+          .join(" ");
+
+        svg.innerHTML = `
+        <polyline fill="none" stroke="var(--blue)" stroke-width="3" points="${line}" />
+        ${points
+          .map((p, i) => {
+            const x = i * step;
+            const y = height - (p / max) * (height - 10);
+            return `<circle cx="${x}" cy="${y}" r="3" fill="var(--blue2)" />`;
+          })
+          .join("")}
+      `;
+      }
+
+      function renderDelayReasons() {
+        const el = safe("delay-reasons");
+        if (!el) return;
+
+        const items = [
+          ["Sample overload", 38, "var(--red)"],
+          ["Staff handoff gap", 22, "var(--amber)"],
+          ["Machine calibration", 18, "var(--purple)"],
+          ["Late walk-ins", 14, "var(--blue)"],
+          ["Payment hold", 8, "var(--green)"],
+        ];
+
+        el.innerHTML = items
+          .map(
+            ([label, val, color]) => `
+        <div style="margin-bottom:12px">
+          <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+            <span>${label}</span><span style="color:var(--muted)">${val}%</span>
+          </div>
+          <div class="prog-bar"><div class="prog-fill" style="width:${val}%;background:${color}"></div></div>
+        </div>
+      `,
+          )
+          .join("");
+      }
+
+      function renderRiskAlerts() {
+        const el = safe("risk-alerts");
+        if (!el) return;
+
+        const alerts = [
+          ["High queue spike likely in Lab A within 45 min", "red"],
+          ["Walk-in overflow risk moderate from 11:30 AM", "amber"],
+          ["Senior-priority patients rising in Lab B", "blue"],
+        ];
+
+        el.innerHTML = alerts
+          .map(
+            (a) => `
+        <div class="notif notif-${a[1]}">
+          <div class="notif-icon">⚠</div>
+          <div>
+            <div class="notif-title">${a[0]}</div>
+            <div class="notif-body">AI-generated early warning based on live queue, staff count, and slot saturation.</div>
+          </div>
+        </div>
+      `,
+          )
+          .join("");
+      }
+
+      function simulatePressure() {
+        queueData.push(
+          {
+            id: Date.now(),
+            name: "Emergency Walk-in",
+            test: "CBC",
+            type: "Walk-in",
+            priority: "urgent",
+            wait: 12,
+            eta: "11:12 AM",
+            lab: "A",
+          },
+          {
+            id: Date.now() + 1,
+            name: "Senior Citizen",
+            test: "TSH",
+            type: "Walk-in",
+            priority: "senior",
+            wait: 16,
+            eta: "11:18 AM",
+            lab: "B",
+          },
+        );
+        walkinQueue = [...queueData.filter((q) => q.type === "Walk-in")];
+        renderDashboard();
+        renderWalkin();
+        renderSlots();
+        renderNotifications();
+      }
+
+      function callNext() {
+        if (!queueData.length) return;
+        const served = queueData.shift();
+        walkinQueue = [...queueData.filter((q) => q.type === "Walk-in")];
+        queueData.forEach((q) => (q.wait = Math.max(3, q.wait - 4)));
+        renderDashboard();
+        renderWalkin();
+        pushNotif(`Called next patient: ${served.name}`, "green");
+      }
+
+      function renderBookingSlots() {
+        const picker = safe("slot-picker");
+        if (!picker) return;
+
+        const times = [
+          "08:30",
+          "09:00",
+          "09:30",
+          "10:00",
+          "10:30",
+          "11:00",
+          "11:30",
+          "12:00",
+          "12:30",
+          "01:00",
+        ];
+        picker.innerHTML = `
+        <div class="slot-row">
+          <div class="slot-label">Lab A</div>
+          ${times
+            .map((t, i) => {
+              const cls =
+                i === 2 || i === 6
+                  ? "slot-busy"
+                  : i % 3 === 0
+                    ? "slot-booked"
+                    : "slot-free";
+              return `<div class="slot ${cls}" onclick="pickSlot('${t}', 'Lab A', this)">${t}</div>`;
+            })
+            .join("")}
+        </div>
+        <div class="slot-row">
+          <div class="slot-label">Lab B</div>
+          ${times
+            .map((t, i) => {
+              const cls =
+                i === 1 || i === 7
+                  ? "slot-walkin"
+                  : i % 4 === 0
+                    ? "slot-booked"
+                    : "slot-free";
+              return `<div class="slot ${cls}" onclick="pickSlot('${t}', 'Lab B', this)">${t}</div>`;
+            })
+            .join("")}
+        </div>
+        <div class="slot-row">
+          <div class="slot-label">Lab C</div>
+          ${times
+            .map((t, i) => {
+              const cls =
+                i === 5
+                  ? "slot-busy"
+                  : i % 5 === 0
+                    ? "slot-booked"
+                    : "slot-free";
+              return `<div class="slot ${cls}" onclick="pickSlot('${t}', 'Lab C', this)">${t}</div>`;
+            })
+            .join("")}
+        </div>
+      `;
+      }
+
+      function updateSlots() {
+        selectedSlot = null;
+        renderBookingSlots();
+        safe("booking-confirm-area").classList.add("hidden");
+      }
+
+      function pickSlot(time, lab, el) {
+        document.querySelectorAll("#slot-picker .slot").forEach((s) => {
+          s.style.outline = "none";
+          s.style.boxShadow = "none";
+        });
+        el.style.outline = "2px solid var(--blue)";
+        el.style.boxShadow = "0 0 0 2px rgba(99,179,237,0.15)";
+        selectedSlot = { time, lab };
+      }
+
+      function confirmBooking() {
+        const name = safe("b-name").value.trim();
+        const phone = safe("b-phone").value.trim();
+        const dob = safe("b-dob").value;
+        const test = safe("b-test").value;
+        const date = safe("b-date").value;
+        const priority = safe("b-priority").value;
+
+        if (!name || !phone || !dob || !date || !selectedSlot) {
+          alert("Please fill all fields and select a slot.");
+          return;
+        }
+
+        const bookingId = `MQ-2026-${bookingCounter++}`;
+        const area = safe("booking-confirm-area");
+        const details = safe("booking-details");
+
+        details.innerHTML = `
+        <div style="font-size:13px;line-height:1.8">
+          <div><strong>ID:</strong> ${bookingId}</div>
+          <div><strong>Name:</strong> ${name}</div>
+          <div><strong>Test:</strong> ${test}</div>
+          <div><strong>Date:</strong> ${date}</div>
+          <div><strong>Time:</strong> ${selectedSlot.time}</div>
+          <div><strong>Lab:</strong> ${selectedSlot.lab}</div>
+          <div><strong>Priority:</strong> ${priority}</div>
+        </div>
+        <div class="tip">QR code will be sent to ${phone} for kiosk check-in.</div>
+      `;
+
+        area.classList.remove("hidden");
+        safe("qr-input").value = bookingId;
+        pushNotif(
+          `Booking confirmed for ${name} at ${selectedSlot.time}`,
+          "blue",
+        );
+        alert("Booking confirmed successfully.");
+      }
+
+      function renderWalkin() {
+        const list = safe("walkin-list");
+        if (!list) return;
+
+        walkinQueue = queueData.filter((q) => q.type === "Walk-in");
+        safe("walkin-count").textContent = `${walkinQueue.length} waiting`;
+
+        list.innerHTML = walkinQueue
+          .map(
+            (q, i) => `
+        <div class="queue-item">
+          <div class="queue-num" style="background:rgba(246,173,85,0.12);color:var(--amber)">T${String(40 + i + 1).padStart(3, "0")}</div>
+          <div class="queue-info">
+            <div class="queue-name">${q.name}</div>
+            <div class="queue-sub">${q.test} · ${q.priority}</div>
+          </div>
+          <div class="queue-time">
+            <div class="queue-wait">${q.wait} min</div>
+            <div class="queue-eta">${q.lab}</div>
+          </div>
+        </div>
+      `,
+          )
+          .join("");
+
+        const current = walkinQueue[0];
+        if (current) {
+          safe("serving-token").textContent =
+            `T${String(currentToken).padStart(3, "0")}`;
+          safe("serving-name").textContent =
+            `${current.name} · ${current.test}`;
+        }
+      }
+
+      function issueToken() {
+        const name = safe("w-name").value.trim();
+        const test = safe("w-test").value;
+        const cat = safe("w-cat").value;
+
+        if (!name) {
+          alert("Enter patient name.");
+          return;
+        }
+
+        const item = {
+          id: Date.now(),
+          name,
+          test,
+          type: "Walk-in",
+          priority: cat,
+          wait: 15 + walkinQueue.length * 5,
+          eta: "Soon",
+          lab: ["A", "B", "C"][Math.floor(Math.random() * 3)],
+        };
+
+        queueData.push(item);
+        walkinQueue.push(item);
+        currentToken++;
+        renderWalkin();
+        renderDashboard();
+        renderSlots();
+        pushNotif(`Token issued for ${name}`, "green");
+        safe("w-name").value = "";
+      }
+
+      function completeService() {
+        if (!walkinQueue.length) return;
+        const first = walkinQueue.shift();
+        queueData = queueData.filter((q) => q.id !== first.id);
+        currentToken++;
+        renderWalkin();
+        renderDashboard();
+        pushNotif(`Completed service for ${first.name}`, "green");
+      }
+
+      function skipToken() {
+        if (!walkinQueue.length) return;
+        const first = walkinQueue.shift();
+        walkinQueue.push(first);
+        const idx = queueData.findIndex((q) => q.id === first.id);
+        if (idx !== -1) {
+          const temp = queueData.splice(idx, 1)[0];
+          queueData.push(temp);
+        }
+        renderWalkin();
+        renderDashboard();
+        pushNotif(`Skipped token for ${first.name}`, "amber");
+      }
+
+      function renderNotifications() {
+        const alerts = [
+          {
+            title: "Lab A delayed by 18 min",
+            body: "Reagent reload in progress. Patients auto-notified.",
+            cls: "notif-red",
+            time: "2 min ago",
+          },
+          {
+            title: "Walk-in queue rising",
+            body: "Smart insertion triggered for urgent/senior patients.",
+            cls: "notif-amber",
+            time: "6 min ago",
+          },
+          {
+            title: "Lab B stabilized",
+            body: "Average wait returned to target range.",
+            cls: "notif-green",
+            time: "12 min ago",
+          },
+        ];
+
+        safe("alerts-list").innerHTML = alerts
+          .map(
+            (a) => `
+        <div class="notif ${a.cls}">
+          <div class="notif-icon">🔔</div>
+          <div>
+            <div class="notif-title">${a.title}</div>
+            <div class="notif-body">${a.body}</div>
+            <div class="notif-time">${a.time}</div>
+          </div>
+        </div>
+      `,
+          )
+          .join("");
+
+        safe("alert-count").textContent = `${alerts.length} active`;
+
+        const merged = [...notifLog].reverse();
+        safe("notif-log").innerHTML = merged.length
+          ? merged
+              .map(
+                (n) => `
+        <div class="notif notif-${n.type}">
+          <div class="notif-icon">📨</div>
+          <div>
+            <div class="notif-title">${n.title}</div>
+            <div class="notif-body">${n.body}</div>
+            <div class="notif-time">${n.time}</div>
+          </div>
+        </div>
+      `,
+              )
+              .join("")
+          : `<div class="tip">No manual notifications sent yet.</div>`;
+      }
+
+      function sendAlert() {
+        const target = safe("n-target").value || "All Patients Today";
+        const msg = safe("n-msg").value.trim();
+        if (!msg) {
+          alert("Enter a message.");
+          return;
+        }
+        notifLog.push({
+          title: `Manual alert to ${target}`,
+          body: msg,
+          type: "blue",
+          time: new Date().toLocaleTimeString(),
+        });
+        safe("n-msg").value = "";
+        renderNotifications();
+        alert("Alert sent.");
+      }
+
+      function renderQR() {
+        const qr = safe("qr-visual");
+        qr.innerHTML = Array.from({ length: 49 })
+          .map((_, i) => {
+            const dark = [
+              0, 1, 2, 5, 6, 7, 8, 9, 13, 14, 16, 20, 21, 24, 27, 28, 30, 34,
+              35, 36, 40, 41, 42, 46, 47, 48,
+            ].includes(i);
+            return `<div class="qr-cell" style="background:${dark ? "#111" : "#fff"}"></div>`;
+          })
+          .join("");
+        renderCheckinLog();
+      }
+
+      function scanQR() {
+        const val = safe("qr-input").value.trim();
+        if (!val) {
+          alert("Enter booking ID.");
+          return;
+        }
+        checkinLog.unshift({
+          id: val,
+          status: "Checked-in",
+          time: new Date().toLocaleTimeString(),
+        });
+        renderCheckinLog();
+        pushNotif(`Patient checked in: ${val}`, "green");
+        alert("Check-in successful.");
+      }
+
+      function renderCheckinLog() {
+        const total = checkinLog.length;
+        safe("checkin-log").innerHTML = checkinLog.length
+          ? checkinLog
+              .map(
+                (c) => `
+        <div class="queue-item">
+          <div class="queue-num" style="background:rgba(72,187,120,0.12);color:var(--green)">✓</div>
+          <div class="queue-info">
+            <div class="queue-name">${c.id}</div>
+            <div class="queue-sub">${c.status}</div>
+          </div>
+          <div class="queue-time"><div class="queue-eta">${c.time}</div></div>
+        </div>
+      `,
+              )
+              .join("")
+          : `<div class="tip">No QR check-ins yet.</div>`;
+
+        safe("checkin-stats").innerHTML = `
+        <div class="grid-2">
+          <div class="stat-card">
+            <div class="stat-label">Checked in</div>
+            <div class="stat-val" style="color:var(--green)">${total}</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Pending</div>
+            <div class="stat-val" style="color:var(--amber)">${Math.max(0, 8 - total)}</div>
+          </div>
+        </div>
+      `;
+      }
+
+      function renderSlots() {
+        const wrap = safe("slot-timeline");
+        if (!wrap) return;
+
+        const rows = ["08:00", "09:00", "10:00", "11:00", "12:00", "01:00"];
+        wrap.innerHTML = rows
+          .map(
+            (hour) => `
+        <div class="slot-row">
+          <div class="slot-label">${hour}</div>
+          <div class="slot slot-free">Free</div>
+          <div class="slot slot-booked">Booked</div>
+          <div class="slot slot-walkin">Walk-in</div>
+          <div class="slot slot-busy">Delay</div>
+        </div>
+      `,
+          )
+          .join("");
+
+        const score = 74 + Math.floor(Math.random() * 15);
+        safe("efficiency-score").innerHTML = `
+        <div class="token-display">
+          <div class="token-number" style="font-size:54px">${score}%</div>
+          <div class="token-serving">Balanced slot efficiency</div>
+        </div>
+      `;
+      }
+
+      function rebalanceSlots() {
+        renderSlots();
+        pushNotif("Slot engine rebalanced using current controls", "blue");
+        alert("Slots rebalanced.");
+      }
+
+      function renderAI() {
+        runAI();
+      }
+
+      function runAI() {
+        const q = Number(safe("ai-queue").value || 23);
+        const staff = Number(safe("ai-staff").value || 3);
+        const day = safe("ai-day").value || "Wednesday";
+
+        const svg = safe("ai-chart");
+        const vals = Array.from({ length: 8 }, (_, i) =>
+          Math.max(10, q + i * 3 - staff * 2 + Math.floor(Math.random() * 6)),
+        );
+        const max = 70;
+        const w = 400;
+        const h = 120;
+        const step = w / (vals.length - 1);
+        const pts = vals
+          .map((v, i) => `${i * step},${h - (v / max) * 90 - 10}`)
+          .join(" ");
+
+        svg.innerHTML = `
+        <line x1="0" y1="42" x2="400" y2="42" stroke="var(--red)" stroke-dasharray="4 4"/>
+        <polyline fill="none" stroke="var(--blue)" stroke-width="3" points="${pts}" />
+        ${vals.map((v, i) => `<circle cx="${i * step}" cy="${h - (v / max) * 90 - 10}" r="3" fill="var(--blue2)"/>`).join("")}
+      `;
+
+        const risk = q > 35 ? "High" : q > 20 ? "Moderate" : "Low";
+        safe("risk-matrix").innerHTML = `
+        <div class="grid-2">
+          <div class="stat-card">
+            <div class="stat-label">Crowding Risk</div>
+            <div class="stat-val" style="color:${risk === "High" ? "var(--red)" : risk === "Moderate" ? "var(--amber)" : "var(--green)"}">${risk}</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Staff Readiness</div>
+            <div class="stat-val" style="color:var(--blue)">${Math.min(99, 55 + staff * 9)}%</div>
+          </div>
+        </div>
+      `;
+
+        safe("ai-recs").innerHTML = `
+        <div class="notif notif-${risk === "High" ? "red" : risk === "Moderate" ? "amber" : "green"}">
+          <div class="notif-icon">🤖</div>
+          <div>
+            <div class="notif-title">Recommendation for ${day}</div>
+            <div class="notif-body">${
+              risk === "High"
+                ? "Add one extra phlebotomist and reserve urgent-only slots for 60 minutes."
+                : risk === "Moderate"
+                  ? "Hold 20% walk-in buffer and notify late-morning patients proactively."
+                  : "Current staffing is adequate. Maintain standard slot distribution."
+            }</div>
+          </div>
+        </div>
+      `;
+
+        safe("model-metrics").innerHTML = `
+        <table class="tbl">
+          <tr><th>Metric</th><th>Value</th></tr>
+          <tr><td>MAE</td><td>4.8 min</td></tr>
+          <tr><td>Accuracy</td><td>89.2%</td></tr>
+          <tr><td>F1 Risk Score</td><td>0.84</td></tr>
+          <tr><td>Last Updated</td><td>2 min ago</td></tr>
+        </table>
+      `;
+      }
+
+      function renderHeatmap() {
+        const wrap = safe("heatmap-wrap");
+        const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+        const hours = [
+          "8",
+          "9",
+          "10",
+          "11",
+          "12",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+        ];
+
+        const labels = `
+        <div style="display:grid;grid-template-columns:60px 1fr;gap:8px;margin-bottom:8px">
+          <div></div>
+          <div style="display:grid;grid-template-columns:repeat(12,1fr);gap:3px;font-size:10px;color:var(--muted)">
+            ${hours.map((h) => `<div style="text-align:center">${h}</div>`).join("")}
+          </div>
+        </div>
+      `;
+
+        const rows = days
+          .map((day) => {
+            const cells = hours
+              .map(() => {
+                const v = Math.floor(Math.random() * 100);
+                let color = "rgba(72,187,120,0.25)";
+                if (v > 75) color = "rgba(252,129,129,0.85)";
+                else if (v > 55) color = "rgba(252,129,129,0.5)";
+                else if (v > 35) color = "rgba(246,173,85,0.6)";
+                else if (v > 20) color = "rgba(246,173,85,0.3)";
+                return `<div class="hm-cell" style="background:${color}" title="${day}: ${v}"></div>`;
+              })
+              .join("");
+            return `
+          <div style="display:grid;grid-template-columns:60px 1fr;gap:8px;margin-bottom:6px">
+            <div style="font-size:11px;color:var(--muted);padding-top:6px">${day}</div>
+            <div class="heatmap-grid">${cells}</div>
+          </div>
+        `;
+          })
+          .join("");
+
+        wrap.innerHTML = labels + rows;
+        safe("peak-hours").innerHTML =
+          `<div class="tip">Peak crowd occurs between 10 AM and 12 PM on weekdays.</div>`;
+        safe("busiest-day").innerHTML =
+          `<div class="token-display"><div class="token-number" style="font-size:46px">Wed</div><div class="token-serving">Highest patient density</div></div>`;
+        safe("capacity-rec").innerHTML =
+          `<div class="tip">Increase staff coverage by 1 during mid-morning and reserve more walk-in buffer on Wednesday and Friday.</div>`;
+      }
+
+      function initNLP() {
+        if (chatStarted) return;
+        chatStarted = true;
+        addChat(
+          "bot",
+          "Hello. Ask me about queue size, delays, booking, alerts, peak hours, or lab status.",
+        );
+        analyzeIntent("How many patients are waiting?");
+      }
+
+      function addChat(role, text) {
+        const chat = safe("chat-area");
+        chat.innerHTML += `
+        <div class="chat-msg ${role}">
+          <div class="bubble">${text}</div>
+        </div>
+      `;
+        chat.scrollTop = chat.scrollHeight;
+      }
+
+      function quickQuery(q) {
+        safe("chat-input").value = q;
+        sendChat();
+      }
+
+      function sendChat() {
+        const input = safe("chat-input");
+        const text = input.value.trim();
+        if (!text) return;
+
+        addChat("user", text);
+        input.value = "";
+        const reply = generateNLPReply(text);
+        setTimeout(() => addChat("bot", reply), 250);
+        analyzeIntent(text);
+      }
+
+      function generateNLPReply(text) {
+        const t = text.toLowerCase();
+        if (t.includes("how many") || t.includes("queue"))
+          return `There are currently ${queueData.length} patients waiting, with an average wait of ${Math.round(queueData.reduce((a, b) => a + b.wait, 0) / queueData.length)} minutes.`;
+        if (t.includes("delay"))
+          return "Lab A currently has the longest delay, mainly due to sample overload and walk-in pressure.";
+        if (t.includes("book"))
+          return "Booking intent detected. Please switch to the Booking tab to confirm patient details and choose a live slot.";
+        if (t.includes("alert"))
+          return "Alert workflow recognized. You can send a manual notification from the Alerts tab.";
+        if (t.includes("peak"))
+          return "Peak hours are between 10 AM and 12 PM, especially on Wednesday and Friday.";
+        return "I understood part of that. Try asking about queue size, delays, booking, lab status, or peak hours.";
+      }
+
+      function analyzeIntent(text) {
+        const t = text.toLowerCase();
+        let intent = "general_query";
+        const entities = [];
+
+        if (t.includes("queue") || t.includes("waiting"))
+          intent = "queue_status";
+        if (t.includes("delay")) intent = "delay_lookup";
+        if (t.includes("book")) intent = "booking_intent";
+        if (t.includes("alert")) intent = "alert_intent";
+        if (t.includes("peak") || t.includes("heatmap"))
+          intent = "heatmap_insight";
+
+        if (t.includes("lab a")) entities.push("Lab A");
+        if (t.includes("cbc")) entities.push("CBC");
+        if (t.includes("tomorrow")) entities.push("Tomorrow");
+        if (t.includes("9am")) entities.push("9 AM");
+
+        safe("nlp-analysis").innerHTML = `
+        <div class="notif notif-blue">
+          <div class="notif-icon">🧠</div>
+          <div>
+            <div class="notif-title">Intent: <span class="keyword">${intent}</span></div>
+            <div class="notif-body">Confidence: 0.${82 + Math.floor(Math.random() * 12)}</div>
+          </div>
+        </div>
+      `;
+
+        safe("nlp-entities").innerHTML = entities.length
+          ? entities
+              .map(
+                (e) =>
+                  `<span class="badge badge-purple" style="margin-right:6px">${e}</span>`,
+              )
+              .join("")
+          : `<span class="muted">No strong entities recognized.</span>`;
+      }
+
+      function toggleVoice() {
+        voiceListening = !voiceListening;
+        const ring = safe("voice-ring");
+        const status = safe("voice-status");
+        const icon = safe("voice-icon");
+        const transcript = safe("voice-transcript");
+        const response = safe("voice-response");
+
+        if (voiceListening) {
+          ring.classList.add("listening");
+          status.textContent = "Listening...";
+          icon.textContent = "🔴";
+          transcript.textContent = "...";
+          response.classList.add("hidden");
+
+          setTimeout(() => {
+            if (!voiceListening) return;
+            simulateVoice("How many patients are waiting?");
+            voiceListening = false;
+            ring.classList.remove("listening");
+            status.textContent = "Click mic to speak";
+            icon.textContent = "🎤";
+          }, 1800);
+        } else {
+          ring.classList.remove("listening");
+          status.textContent = "Click mic to speak";
+          icon.textContent = "🎤";
+        }
+      }
+
+      function simulateVoice(text) {
+        const transcript = safe("voice-transcript");
+        const response = safe("voice-response");
+        transcript.textContent = `"${text}"`;
+        const reply = generateNLPReply(text);
+        response.classList.remove("hidden");
+        response.innerHTML = `<div><div class="notif-title">Assistant reply</div><div class="notif-body">${reply}</div></div>`;
+
+        const log = safe("voice-log");
+        log.innerHTML =
+          `
+        <div class="notif notif-blue">
+          <div class="notif-icon">🎤</div>
+          <div>
+            <div class="notif-title">${text}</div>
+            <div class="notif-body">${reply}</div>
+            <div class="notif-time">${new Date().toLocaleTimeString()}</div>
+          </div>
+        </div>
+      ` + log.innerHTML;
+      }
+
+      function pushNotif(message, type = "blue") {
+        notifLog.push({
+          title: "System update",
+          body: message,
+          type,
+          time: new Date().toLocaleTimeString(),
+        });
+        renderNotifications();
+      }
+
+      function boot() {
+        const today = new Date().toISOString().split("T")[0];
+        safe("b-date").value = today;
+        safe("b-dob").value = "1998-01-01";
+        renderDashboard();
+        renderBookingSlots();
+        renderWalkin();
+        renderNotifications();
+        renderQR();
+        renderSlots();
+        renderAI();
+        renderHeatmap();
+        initNLP();
+      }
+
+      document.addEventListener("DOMContentLoaded", boot);
+    </script>
+  </body>
+</html>
